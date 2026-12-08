@@ -28,4 +28,4 @@ target_include_directories(Kamotsu PUBLIC
 target_link_libraries(Kamotsu PRIVATE Exiv2::exiv2lib nlohmann_json::nlohmann_json SQLite3::SQLite3)
 
 add_executable(KamotsuTests tests/main.cpp)
-target_link_libraries(KamotsuTests PRIVATE Kamotsu)
+target_link_libraries(KamotsuTests PRIVATE Kamotsu SQLite3::SQLite3)

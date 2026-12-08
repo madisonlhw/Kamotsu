@@ -5,8 +5,6 @@
 #include <unordered_map>
 #include <vector>
 
-#include <Kamotsu/Helpers/column_string.h>
-#include <Kamotsu/Helpers/tags.h>
 #include <sqlite3.h>
 
 namespace kamotsu::models {
@@ -15,17 +13,19 @@ namespace kamotsu::models {
 		TypeCode() = default;
 		TypeCode(std::string icao, std::string mfg, std::string mdl, std::vector<std::string> tgs);
 
-		std::string getIcaoCode();
-		std::string getManufacturer();
-		std::string getModel();
-		std::vector<std::string> getTags();
+		const std::string getIcaoCode();
+		const std::string getManufacturer();
+		const std::string getModel();
+		const std::vector<std::string> getTags();
 
 		void setIcaoCode(const std::string& icao);
 		void setManufacturer(const std::string& mfg);
 		void setModel(const std::string& mdl);
 		void setTags(const std::vector<std::string>& tgs);
 
-		bool findByIcaoCode(sqlite3* db, std::string icao);
+		bool findByIcaoCode(sqlite3* db, const std::string icao);
+
+		static bool findAllByManufacturer(sqlite3* db, const std::string& mfg, std::vector<TypeCode>& typeCodes);
 
 	private:
 		std::string icaoCode;
