@@ -97,7 +97,7 @@ namespace kamotsu::models {
 		return false;
 	}
 
-	bool TypeCode::findAllByManufacturer(sqlite3* db, const std::string& mfg, std::vector<TypeCode>& typeCodes)
+	bool TypeCode::findAllByType(sqlite3* db, SearchType queryType, const std::string& query, std::vector<TypeCode>& typeCodes)
 	{
 		if (!db) {
 			throw std::invalid_argument("Database connection pointer is null.");
@@ -105,8 +105,15 @@ namespace kamotsu::models {
 
 		typeCodes.clear();
 
-		const char* sql = "SELECT icao_code, manufacturer, model, tags FROM type_codes WHERE manufacturer LIKE ?;";
+		const char* sql = "";
 		sqlite3_stmt* stmt = nullptr;
+
+		if (queryType == SearchType::MANUFACTURER) {
+			sql = "SELECT icao_code, manufacturer, model, tags FROM type_codes WHERE manufacturer LIKE ?;";
+		}
+		else if (queryType == SearchType::MODEL) {
+			sql = "SELECT icao_code, manufacturer, model, tags FROM type_codes WHERE model LIKE ?;";
+		}
 
 		if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) {
 			throw std::runtime_error(std::string("SQLite3 Prepare Error: ") + sqlite3_errmsg(db));
@@ -114,7 +121,7 @@ namespace kamotsu::models {
 
 		std::unique_ptr<sqlite3_stmt, decltype(&sqlite3_finalize)> statement(stmt, &sqlite3_finalize);
 
-		std::string searchPattern = "%" + mfg + "%";
+		std::string searchPattern = "%" + query + "%";
 		if (sqlite3_bind_text(statement.get(), 1, searchPattern.c_str(), -1, SQLITE_STATIC) != SQLITE_OK) {
 			throw std::runtime_error(std::string("SQLite3 Bind Error: ") + sqlite3_errmsg(db));
 		}

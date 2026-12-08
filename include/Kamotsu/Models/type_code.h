@@ -10,6 +10,11 @@
 namespace kamotsu::models {
 	class TypeCode {
 	public:
+		enum class SearchType {
+			MANUFACTURER,
+			MODEL
+		};
+
 		TypeCode() = default;
 		TypeCode(std::string icao, std::string mfg, std::string mdl, std::vector<std::string> tgs);
 
@@ -25,7 +30,7 @@ namespace kamotsu::models {
 
 		bool findByIcaoCode(sqlite3* db, const std::string icao);
 
-		static bool findAllByManufacturer(sqlite3* db, const std::string& mfg, std::vector<TypeCode>& typeCodes);
+		static bool findAllByType(sqlite3* db, SearchType queryType, const std::string& query, std::vector<TypeCode>& typeCodes);
 
 	private:
 		std::string icaoCode;
