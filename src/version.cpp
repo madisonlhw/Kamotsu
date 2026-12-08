@@ -1,0 +1,1 @@
+#include <Kamotsu/version.h>
