@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "dependencies": [
     "exiv2",
-    "nlohmann-json"
+    "nlohmann-json",
+    "sqlite3"
   ]
 }
