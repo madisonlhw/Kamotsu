@@ -1,6 +1,5 @@
 #include <Kamotsu/Models/type_code.h>
-#include <Kamotsu/Helpers/column_string.h>
-#include <Kamotsu/Helpers/tags.h>
+#include <Kamotsu/Helpers/helpers.h>
 
 namespace kamotsu::models {
 	TypeCode::TypeCode(std::string icao, std::string mfg, std::string mdl, std::vector<std::string> tgs)

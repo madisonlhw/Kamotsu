@@ -1,6 +1,12 @@
-#include <Kamotsu/Helpers/tags.h>
+#include <Kamotsu/Helpers/helpers.h>
 
 namespace kamotsu::helpers {
+	std::string getColumnString(sqlite3_stmt* stmt, int colIndex)
+	{
+		const unsigned char* raw = sqlite3_column_text(stmt, colIndex);
+		return raw ? reinterpret_cast<const char*>(raw) : "";
+	}
+
 	std::string joinTags(const std::vector<std::string>& tags, char delimiter)
 	{
 		std::string result;
