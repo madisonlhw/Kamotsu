@@ -2,37 +2,37 @@
 #include <Kamotsu/Helpers/helpers.h>
 
 namespace kamotsu::models {
-	TypeCode::TypeCode(std::string icao, std::string mfg, std::string mdl, std::vector<std::string> tgs)
+	TypeCode::TypeCode(std::string icao, std::string manufacturer, std::string model, std::vector<std::string> tags)
 	{
-		icaoCode = icao;
-		manufacturer = mfg;
-		model = mdl;
-		tags = tgs;
+		this->icao = icao;
+		this->manufacturer = manufacturer;
+		this->model = model;
+		this->tags = tags;
 	}
 
 	const std::int64_t TypeCode::getId()
 	{
-		return id;
+		return this->id;
 	}
 
-	const std::string TypeCode::getIcaoCode()
+	const std::string TypeCode::getIcao()
 	{
-		return icaoCode;
+		return this->icao;
 	}
 
 	const std::string TypeCode::getManufacturer()
 	{
-		return manufacturer;
+		return this->manufacturer;
 	}
 
 	const std::string TypeCode::getModel()
 	{
-		return model;
+		return this->model;
 	}
 
 	const std::vector<std::string> TypeCode::getTags()
 	{
-		return tags;
+		return this->tags;
 	}
 
 	void TypeCode::setId(std::int64_t id)
@@ -40,92 +40,42 @@ namespace kamotsu::models {
 		this->id = id;
 	}
 
-	void TypeCode::setIcaoCode(const std::string& icao)
+	void TypeCode::setIcao(std::string icao)
 	{
-		icaoCode = icao;
+		this->icao = icao;
 	}
 
-	void TypeCode::setManufacturer(const std::string& mfg)
+	void TypeCode::setManufacturer(std::string manufacturer)
 	{
-		manufacturer = mfg;
+		this->manufacturer = manufacturer;
 	}
 
-	void TypeCode::setModel(const std::string& mdl)
+	void TypeCode::setModel(std::string model)
 	{
-		model = mdl;
+		this->model = model;
 	}
 
-	void TypeCode::setTags(const std::vector<std::string>& tgs)
+	void TypeCode::setTags(std::vector<std::string> tags)
 	{
-		tags = tgs;
-	}
-
-	bool TypeCode::findByIcao(sqlite3* db, const std::string icao)
-	{
-		CHECK_SQLITE_POINTER;
-
-		const char* sql = "SELECT id, icao_code, manufacturer, model, tags FROM type_codes WHERE icao_code = ? LIMIT 1;";
-		sqlite3_stmt* stmt = nullptr;
-
-		if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) {
-			throw std::runtime_error(std::string("SQLite3 Prepare Error: ") + sqlite3_errmsg(db));
-		}
-
-		std::unique_ptr<sqlite3_stmt, decltype(&sqlite3_finalize)> statement(stmt, &sqlite3_finalize);
-
-		if (sqlite3_bind_text(statement.get(), 1, icao.c_str(), -1, SQLITE_STATIC) != SQLITE_OK) {
-			throw std::runtime_error(std::string("SQLite3 Bind Error: ") + sqlite3_errmsg(db));
-		}
-
-		std::unordered_map<std::string, int> colMap;
-		int colCount = sqlite3_column_count(statement.get());
-		for (int i = 0; i < colCount; i++) {
-			const char* name = sqlite3_column_name(statement.get(), i);
-			if (name) {
-				colMap[name] = i;
-			}
-		}
-
-		int rc = sqlite3_step(statement.get());
-		if (rc == SQLITE_ROW) {
-			this->mapFromRow(statement.get(), colMap);
-			return true;
-		}
-
-		if (rc != SQLITE_DONE) {
-			throw std::runtime_error(std::string("SQLite3 Step Error: ") + sqlite3_errmsg(db));
-		}
-
-		return false;
+		this->tags = tags;
 	}
 
 	bool TypeCode::findById(sqlite3* db, std::int64_t id)
 	{
-		if (!db) {
-			throw std::invalid_argument("Database connection pointer is null.");
-		}
+		KM_CHECK_SQLITE_POINTER;
 
 		const char* sql = "SELECT id, icao_code, manufacturer, model, tags FROM type_codes WHERE id = ? LIMIT 1;";
 		sqlite3_stmt* stmt = nullptr;
 
-		if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) {
-			throw std::runtime_error(std::string("SQLite3 Prepare Error: ") + sqlite3_errmsg(db));
-		}
-
-		std::unique_ptr<sqlite3_stmt, decltype(&sqlite3_finalize)> statement(stmt, &sqlite3_finalize);
+		KM_SQLITE_PREPARE;
+		KM_SQLITE_STATEMENT;
 
 		if (sqlite3_bind_int64(statement.get(), 1, id) != SQLITE_OK) {
 			throw std::runtime_error(std::string("SQLite3 Bind Error: ") + sqlite3_errmsg(db));
 		}
 
 		std::unordered_map<std::string, int> colMap;
-		int colCount = sqlite3_column_count(statement.get());
-		for (int i = 0; i < colCount; i++) {
-			const char* name = sqlite3_column_name(statement.get(), i);
-			if (name) {
-				colMap[name] = i;
-			}
-		}
+		helpers::mapColumnNames(statement, colMap);
 
 		int rc = sqlite3_step(statement.get());
 		if (rc == SQLITE_ROW) {
@@ -133,78 +83,50 @@ namespace kamotsu::models {
 			return true;
 		}
 
-		if (rc != SQLITE_DONE) {
-			throw std::runtime_error(std::string("SQLite3 Step Error: ") + sqlite3_errmsg(db));
-		}
-
-		return false;
-	}
-
-	bool TypeCode::remove(sqlite3* db)
-	{
-		if (this->id < 0) {
-			return false;
-		}
-
-		if (removeById(db, this->id)) {
-			this->id = -1;
-			return true;
-		}
-
+		KM_CHECK_SQLITE_DONE;
 		return false;
 	}
 
 	bool TypeCode::removeById(sqlite3* db, std::int64_t id)
 	{
-		if (!db) {
-			throw std::invalid_argument("Database connection pointer is null.");
-		}
+		KM_CHECK_SQLITE_POINTER;
 
-		if (id < 0) {
+		if (id <= 0) {
 			return false;
 		}
 
 		const char* sql = "DELETE FROM type_codes WHERE id = ?;";
 		sqlite3_stmt* stmt = nullptr;
-		if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) {
-			throw std::runtime_error(std::string("SQLite3 Prepare Error: ") + sqlite3_errmsg(db));
-		}
 
-		std::unique_ptr<sqlite3_stmt, decltype(&sqlite3_finalize)> statement(stmt, &sqlite3_finalize);
+		KM_SQLITE_PREPARE;
+		KM_SQLITE_STATEMENT;
 
 		if (sqlite3_bind_int64(statement.get(), 1, id) != SQLITE_OK) {
 			throw std::runtime_error(std::string("SQLite3 Bind Error: ") + sqlite3_errmsg(db));
 		}
 
 		int rc = sqlite3_step(statement.get());
-		if (rc != SQLITE_DONE) {
-			throw std::runtime_error(std::string("SQLite3 Step Error: ") + sqlite3_errmsg(db));
-		}
+		KM_CHECK_SQLITE_DONE;
 
 		return sqlite3_changes(db) > 0;
 	}
 
 	bool TypeCode::save(sqlite3* db)
 	{
-		if (!db) {
-			throw std::invalid_argument("Database connection pointer is null.");
-		}
+		KM_CHECK_SQLITE_POINTER;
 
-		const bool isNew = (this->id < 0);
+		const bool isNew = (this->id <= 0);
 		const char* sql = isNew
-			? "INSERT INTO type_codes (icao_code, manufacturer, model, tags) VALUES (?, ?, ?, ?);"
-			: "UPDATE type_codes SET icao_code = ?, manufacturer = ?, model = ?, tags = ? WHERE id = ?;";
+			? "INSERT INTO type_codes (icao, manufacturer, model, tags) VALUES (?, ?, ?, ?);"
+			: "UPDATE type_codes SET icao = ?, manufacturer = ?, model = ?, tags = ? WHERE id = ?;";
 
 		sqlite3_stmt* stmt = nullptr;
-		if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) {
-			throw std::runtime_error(std::string("SQLite3 Prepare Error: ") + sqlite3_errmsg(db));
-		}
+		KM_SQLITE_PREPARE;
+		KM_SQLITE_STATEMENT;
 
-		std::unique_ptr<sqlite3_stmt, decltype(&sqlite3_finalize)> statement(stmt, &sqlite3_finalize);
+		std::string joinedTags = helpers::joinTags(this->tags, ',');
 
-		std::string joinedTags = kamotsu::helpers::joinTags(this->tags, ',');
-
-		if (sqlite3_bind_text(statement.get(), 1, this->icaoCode.c_str(), -1, SQLITE_STATIC) != SQLITE_OK ||
+		if (sqlite3_bind_text(statement.get(), 1, this->icao.c_str(), -1, SQLITE_STATIC) != SQLITE_OK ||
 			sqlite3_bind_text(statement.get(), 2, this->manufacturer.c_str(), -1, SQLITE_STATIC) != SQLITE_OK ||
 			sqlite3_bind_text(statement.get(), 3, this->model.c_str(), -1, SQLITE_STATIC) != SQLITE_OK ||
 			sqlite3_bind_text(statement.get(), 4, joinedTags.c_str(), -1, SQLITE_STATIC) != SQLITE_OK) {
@@ -218,9 +140,7 @@ namespace kamotsu::models {
 		}
 
 		int rc = sqlite3_step(statement.get());
-		if (rc != SQLITE_DONE) {
-			throw std::runtime_error(std::string("SQLite3 Step Error: ") + sqlite3_errmsg(db));
-		}
+		KM_CHECK_SQLITE_DONE;
 
 		if (isNew) {
 			this->id = sqlite3_last_insert_rowid(db);
@@ -232,27 +152,24 @@ namespace kamotsu::models {
 
 	bool TypeCode::findByColumn(sqlite3* db, SearchType queryType, const std::string& query, std::vector<TypeCode>& typeCodes)
 	{
-		if (!db) {
-			throw std::invalid_argument("Database connection pointer is null.");
-		}
-
+		KM_CHECK_SQLITE_POINTER;
 		typeCodes.clear();
 
 		const char* sql = "";
+		switch (queryType) {
+		case SearchType::ICAO:
+			sql = KM_TYPE_CODE_QUERY(icao);
+
+		case SearchType::MANUFACTURER:
+			sql = KM_TYPE_CODE_QUERY(manufacturer);
+
+		case SearchType::MODEL:
+			sql = KM_TYPE_CODE_QUERY(model);
+		}
+
 		sqlite3_stmt* stmt = nullptr;
-
-		if (queryType == SearchType::MANUFACTURER) {
-			sql = "SELECT id, icao_code, manufacturer, model, tags FROM type_codes WHERE manufacturer LIKE ?;";
-		}
-		else if (queryType == SearchType::MODEL) {
-			sql = "SELECT id, icao_code, manufacturer, model, tags FROM type_codes WHERE model LIKE ?;";
-		}
-
-		if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) {
-			throw std::runtime_error(std::string("SQLite3 Prepare Error: ") + sqlite3_errmsg(db));
-		}
-
-		std::unique_ptr<sqlite3_stmt, decltype(&sqlite3_finalize)> statement(stmt, &sqlite3_finalize);
+		KM_SQLITE_PREPARE;
+		KM_SQLITE_STATEMENT;
 
 		std::string searchPattern = "%" + query + "%";
 		if (sqlite3_bind_text(statement.get(), 1, searchPattern.c_str(), -1, SQLITE_STATIC) != SQLITE_OK) {
@@ -269,15 +186,14 @@ namespace kamotsu::models {
 			typeCodes.push_back(std::move(tc));
 		}
 
-		CHECK_SQLITE_DONE;
-
+		KM_CHECK_SQLITE_DONE;
 		return !typeCodes.empty();
 	}
 
 	void TypeCode::mapFromRow(sqlite3_stmt* stmt, const std::unordered_map<std::string, int>& colMap)
 	{
 		this->id = sqlite3_column_int64(stmt, colMap.at("id"));
-		this->icaoCode = helpers::getColumnString(stmt, colMap.at("icao_code"));
+		this->icao = helpers::getColumnString(stmt, colMap.at("icao"));
 		this->manufacturer = helpers::getColumnString(stmt, colMap.at("manufacturer"));
 		this->model = helpers::getColumnString(stmt, colMap.at("model"));
 

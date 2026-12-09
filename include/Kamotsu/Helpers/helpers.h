@@ -9,8 +9,10 @@
 
 #include <sqlite3.h>
 
-#define CHECK_SQLITE_DONE if (rc != SQLITE_DONE) { throw std::runtime_error(std::string("SQLite3 Step Error: ") + sqlite3_errmsg(db)); }
-#define CHECK_SQLITE_POINTER if (!db) { throw std::invalid_argument("Database connection pointer is null."); }
+#define KM_CHECK_SQLITE_DONE if (rc != SQLITE_DONE) { throw std::runtime_error(std::string("SQLite3 Step Error: ") + sqlite3_errmsg(db)); }
+#define KM_CHECK_SQLITE_POINTER if (!db) { throw std::invalid_argument("Database connection pointer is null."); }
+#define KM_SQLITE_PREPARE if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) { throw std::runtime_error(std::string("SQLite3 Prepare Error: ") + sqlite3_errmsg(db)); }
+#define KM_SQLITE_STATEMENT std::unique_ptr<sqlite3_stmt, decltype(&sqlite3_finalize)> statement(stmt, &sqlite3_finalize);
 
 namespace kamotsu::helpers {
 	std::string getColumnString(sqlite3_stmt* stmt, int colIndex);

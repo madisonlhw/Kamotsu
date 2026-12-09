@@ -11,7 +11,6 @@ namespace kamotsu::models {
 	class KamotsuModel {
 	public:
 		virtual bool findById(sqlite3* db, std::int64_t id) = 0;
-		virtual bool remove(sqlite3* db) = 0;
 		virtual bool removeById(sqlite3* db, std::int64_t id) = 0;
 		virtual bool save(sqlite3* db) = 0;
 
