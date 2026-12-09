@@ -108,7 +108,7 @@ namespace kamotsu::models {
 			throw std::invalid_argument("Database connection pointer is null.");
 		}
 
-		const char* sql = "SELECT id, icao_code, manufacturer, model, tags FROM type_codes WHERE icao_code = ? LIMIT 1;";
+		const char* sql = "SELECT id, icao_code, manufacturer, model, tags FROM type_codes WHERE id = ? LIMIT 1;";
 		sqlite3_stmt* stmt = nullptr;
 
 		if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) {
