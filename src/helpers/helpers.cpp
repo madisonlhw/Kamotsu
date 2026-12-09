@@ -39,4 +39,15 @@ namespace kamotsu::helpers {
 
 		return result;
 	}
+
+	void mapColumnNames(std::unique_ptr<sqlite3_stmt, int(*)(sqlite3_stmt* pStmt)>& statement, std::unordered_map<std::string, int>& colMap)
+	{
+		int colCount = sqlite3_column_count(statement.get());
+		for (int i = 0; i < colCount; i++) {
+			const char* name = sqlite3_column_name(statement.get(), i);
+			if (name) {
+				colMap[name] = i;
+			}
+		}
+	}
 }

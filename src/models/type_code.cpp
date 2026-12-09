@@ -62,9 +62,7 @@ namespace kamotsu::models {
 
 	bool TypeCode::findByIcao(sqlite3* db, const std::string icao)
 	{
-		if (!db) {
-			throw std::invalid_argument("Database connection pointer is null.");
-		}
+		CHECK_SQLITE_POINTER;
 
 		const char* sql = "SELECT id, icao_code, manufacturer, model, tags FROM type_codes WHERE icao_code = ? LIMIT 1;";
 		sqlite3_stmt* stmt = nullptr;
@@ -262,13 +260,7 @@ namespace kamotsu::models {
 		}
 
 		std::unordered_map<std::string, int> colMap;
-		int colCount = sqlite3_column_count(statement.get());
-		for (int i = 0; i < colCount; i++) {
-			const char* name = sqlite3_column_name(statement.get(), i);
-			if (name) {
-				colMap[name] = i;
-			}
-		}
+		helpers::mapColumnNames(statement, colMap);
 
 		int rc = SQLITE_OK;
 		while ((rc = sqlite3_step(statement.get())) == SQLITE_ROW) {
@@ -277,9 +269,7 @@ namespace kamotsu::models {
 			typeCodes.push_back(std::move(tc));
 		}
 
-		if (rc != SQLITE_DONE) {
-			throw std::runtime_error(std::string("SQLite3 Step Error: ") + sqlite3_errmsg(db));
-		}
+		CHECK_SQLITE_DONE;
 
 		return !typeCodes.empty();
 	}

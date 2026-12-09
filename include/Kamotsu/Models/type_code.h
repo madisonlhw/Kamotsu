@@ -6,6 +6,8 @@
 #include <unordered_map>
 #include <vector>
 
+#include <Kamotsu/Helpers/helpers.h>
+
 #include <sqlite3.h>
 
 namespace kamotsu::models {
