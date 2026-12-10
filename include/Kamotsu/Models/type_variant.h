@@ -11,13 +11,14 @@
 
 #include <sqlite3.h>
 
-#define KM_TYPE_VARIANT_QUERY(column) "SELECT id, type_code_id, name, tags FROM type_variants WHERE " #column " LIKE ?;";
+#define KM_TYPE_VARIANT_QUERY(column) "SELECT id, type_code_id, name, tags FROM type_code_variants WHERE " #column " LIKE ?;";
 
 namespace kamotsu::models {
 	class TypeCodeVariant : public KamotsuModel {
 	public:
 		TypeCodeVariant() = default;
 		TypeCodeVariant(std::int64_t typeCodeId, std::string name, std::vector<std::string> tags);
+		~TypeCodeVariant() override = default;
 
 		const std::int64_t getId();
 		const std::int64_t getTypeCodeId();

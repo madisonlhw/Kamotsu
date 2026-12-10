@@ -64,8 +64,10 @@ namespace kamotsu::models {
 	{
 		KM_CHECK_SQLITE_POINTER;
 
-		const char* sql = "SELECT id, icao_code, manufacturer, model, tags FROM type_codes WHERE id = ? LIMIT 1;";
+		const char* sql = "SELECT id, icao, manufacturer, model, tags FROM type_codes WHERE id = ? LIMIT 1;";
 		sqlite3_stmt* stmt = nullptr;
+
+		*this = TypeCode{};
 
 		KM_SQLITE_PREPARE;
 		KM_SQLITE_STATEMENT;
@@ -108,7 +110,11 @@ namespace kamotsu::models {
 		int rc = sqlite3_step(statement.get());
 		KM_CHECK_SQLITE_DONE;
 
-		return sqlite3_changes(db) > 0;
+		const bool removed = sqlite3_changes(db) > 0;
+		if (removed && id == this->id) {
+			*this = TypeCode{};
+		}
+		return removed;
 	}
 
 	bool TypeCode::save(sqlite3* db)
@@ -126,10 +132,10 @@ namespace kamotsu::models {
 
 		std::string joinedTags = helpers::joinTags(this->tags, ',');
 
-		if (sqlite3_bind_text(statement.get(), 1, this->icao.c_str(), -1, SQLITE_STATIC) != SQLITE_OK ||
-			sqlite3_bind_text(statement.get(), 2, this->manufacturer.c_str(), -1, SQLITE_STATIC) != SQLITE_OK ||
-			sqlite3_bind_text(statement.get(), 3, this->model.c_str(), -1, SQLITE_STATIC) != SQLITE_OK ||
-			sqlite3_bind_text(statement.get(), 4, joinedTags.c_str(), -1, SQLITE_STATIC) != SQLITE_OK) {
+		if (sqlite3_bind_text(statement.get(), 1, this->icao.c_str(), static_cast<int>(this->icao.size()), SQLITE_TRANSIENT) != SQLITE_OK ||
+			sqlite3_bind_text(statement.get(), 2, this->manufacturer.c_str(), static_cast<int>(this->manufacturer.size()), SQLITE_TRANSIENT) != SQLITE_OK ||
+			sqlite3_bind_text(statement.get(), 3, this->model.c_str(), static_cast<int>(this->model.size()), SQLITE_TRANSIENT) != SQLITE_OK ||
+			sqlite3_bind_text(statement.get(), 4, joinedTags.c_str(), static_cast<int>(joinedTags.size()), SQLITE_TRANSIENT) != SQLITE_OK) {
 			throw std::runtime_error(std::string("SQLite3 Bind Error: ") + sqlite3_errmsg(db));
 		}
 
@@ -147,7 +153,7 @@ namespace kamotsu::models {
 			return true;
 		}
 
-		return sqlite3_changes(db) > 0;
+		return sqlite3_changes(db) == 1;
 	}
 
 	bool TypeCode::findByColumn(sqlite3* db, SearchType queryType, const std::string& query, std::vector<TypeCode>& typeCodes)
@@ -159,12 +165,18 @@ namespace kamotsu::models {
 		switch (queryType) {
 		case SearchType::ICAO:
 			sql = KM_TYPE_CODE_QUERY(icao);
+			break;
 
 		case SearchType::MANUFACTURER:
 			sql = KM_TYPE_CODE_QUERY(manufacturer);
+			break;
 
 		case SearchType::MODEL:
 			sql = KM_TYPE_CODE_QUERY(model);
+			break;
+
+		default:
+			return false;
 		}
 
 		sqlite3_stmt* stmt = nullptr;

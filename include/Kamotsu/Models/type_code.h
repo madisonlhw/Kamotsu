@@ -11,7 +11,7 @@
 
 #include <sqlite3.h>
 
-#define KM_TYPE_CODE_QUERY(column) "SELECT id, icao_code, manufacturer, model, tags FROM type_codes WHERE " #column " LIKE ?;";
+#define KM_TYPE_CODE_QUERY(column) "SELECT id, icao, manufacturer, model, tags FROM type_codes WHERE " #column " LIKE ?;";
 
 namespace kamotsu::models {
 	class TypeCode : public KamotsuModel {
@@ -24,6 +24,7 @@ namespace kamotsu::models {
 
 		TypeCode() = default;
 		TypeCode(std::string icao, std::string manufacturer, std::string model, std::vector<std::string> tags);
+		~TypeCode() override = default;
 
 		const std::int64_t getId();
 		const std::string getIcao();

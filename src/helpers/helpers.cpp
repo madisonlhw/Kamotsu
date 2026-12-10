@@ -4,18 +4,34 @@ namespace kamotsu::helpers {
 	std::string getColumnString(sqlite3_stmt* stmt, int colIndex)
 	{
 		const unsigned char* raw = sqlite3_column_text(stmt, colIndex);
-		return raw ? reinterpret_cast<const char*>(raw) : "";
+		
+		if (!raw) {
+			return {};
+		}
+
+		int byteCount = sqlite3_column_bytes(stmt, colIndex);
+		return std::string(reinterpret_cast<const char*>(raw), static_cast<std::size_t>(byteCount));
 	}
 
 	std::string joinTags(const std::vector<std::string>& tags, char delimiter)
 	{
 		std::string result;
 
-		for (std::size_t i = 0; i < tags.size(); i++) {
+		for (std::size_t i = 0; i < tags.size(); ++i) {
 			if (i > 0) {
 				result += delimiter;
 			}
-			result += tags[i];
+
+			result += '"';
+			for (char character : tags[i]) {
+				if (character == '"') {
+					result += "\"\""; // Escape quotes.
+				}
+				else {
+					result += character;
+				}
+			}
+			result += '"';
 		}
 
 		return result;
@@ -24,17 +40,34 @@ namespace kamotsu::helpers {
 	std::vector<std::string> splitTags(const std::string& tags, char delimiter)
 	{
 		std::vector<std::string> result;
-		if (tags.empty()) {
-			return result;
+		std::string tag;
+		bool quoted = false;
+
+		for (std::size_t i = 0; i < tags.size(); ++i) {
+			char character = tags[i];
+
+			if (character == '"') {
+				if (quoted && i + 1 < tags.size() && tags[i + 1] == '"') {
+					tag += '"';
+					++i;
+				}
+				else {
+					quoted = !quoted;
+				}
+			}
+			else if (character == delimiter && !quoted) {
+				if (!tag.empty()) {
+					result.push_back(tag);
+				}
+				tag.clear();
+			}
+			else {
+				tag += character;
+			}
 		}
 
-		std::stringstream ss(tags);
-		std::string tag;
-
-		while (std::getline(ss, tag, delimiter)) {
-			if (!tag.empty()) {
-				result.push_back(tag);
-			}
+		if (!tag.empty()) {
+			result.push_back(tag);
 		}
 
 		return result;

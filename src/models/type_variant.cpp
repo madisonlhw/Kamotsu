@@ -56,6 +56,8 @@ namespace kamotsu::models {
         const char* sql = "SELECT id, type_code_id, name, tags FROM type_code_variants WHERE id = ? LIMIT 1;";
         sqlite3_stmt* stmt = nullptr;
 
+        *this = TypeCodeVariant{};
+
         KM_SQLITE_PREPARE;
         KM_SQLITE_STATEMENT;
 
@@ -81,7 +83,7 @@ namespace kamotsu::models {
         KM_CHECK_SQLITE_POINTER;
         variants.clear();
 
-        const char* sql = "SELECT id, type_code_id, name, tags FROM type_code_variants WHERE id = ?;";
+        const char* sql = "SELECT id, type_code_id, name, tags FROM type_code_variants WHERE type_code_id = ?;";
         sqlite3_stmt* stmt = nullptr;
         KM_SQLITE_PREPARE;
         KM_SQLITE_STATEMENT;
@@ -125,7 +127,11 @@ namespace kamotsu::models {
         int rc = sqlite3_step(statement.get());
         KM_CHECK_SQLITE_DONE;
 
-        return sqlite3_changes(db) > 0;
+        const bool removed = sqlite3_changes(db) > 0;
+        if (removed && id == this->id) {
+            *this = TypeCodeVariant{};
+        }
+        return removed;
     }
 
     bool TypeCodeVariant::save(sqlite3* db)
@@ -143,8 +149,8 @@ namespace kamotsu::models {
 
         std::string joinedTags = helpers::joinTags(this->tags, ',');
         if (sqlite3_bind_int64(statement.get(), 1, this->typeCodeId) != SQLITE_OK ||
-            sqlite3_bind_text(statement.get(), 2, this->name.c_str(), -1, SQLITE_STATIC) != SQLITE_OK ||
-            sqlite3_bind_text(statement.get(), 3, joinedTags.c_str(), -1, SQLITE_STATIC) != SQLITE_OK) {
+            sqlite3_bind_text(statement.get(), 2, this->name.c_str(), static_cast<int>(this->name.size()), SQLITE_TRANSIENT) != SQLITE_OK ||
+            sqlite3_bind_text(statement.get(), 3, joinedTags.c_str(), static_cast<int>(joinedTags.size()), SQLITE_TRANSIENT) != SQLITE_OK) {
             throw KM_SQLITE_ERROR_BIND;
         }
 
@@ -162,7 +168,7 @@ namespace kamotsu::models {
             return true;
         }
 
-        return sqlite3_changes(db) > 0;
+        return sqlite3_changes(db) == 1;
     }
 
     void TypeCodeVariant::mapFromRow(sqlite3_stmt* stmt, const std::unordered_map<std::string, int>& colMap)
