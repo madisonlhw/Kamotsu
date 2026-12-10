@@ -14,7 +14,6 @@
 #define KM_TYPE_CODE_QUERY(column) "SELECT id, icao_code, manufacturer, model, tags FROM type_codes WHERE " #column " LIKE ?;";
 
 namespace kamotsu::models {
-
 	class TypeCode : public KamotsuModel {
 	public:
 		enum class SearchType {

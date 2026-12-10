@@ -12,7 +12,7 @@ add_library(Kamotsu SHARED
 	"include/Kamotsu/version.h"
 	"src/version.cpp"
 	"include/Kamotsu/Models/type_code.h"
-	"src/models/type_code.cpp"     "include/Kamotsu/Models/model.h" "include/Kamotsu/Helpers/helpers.h" "src/helpers/helpers.cpp")
+	"src/models/type_code.cpp" "include/Kamotsu/Models/model.h" "include/Kamotsu/Helpers/helpers.h" "src/helpers/helpers.cpp" "include/Kamotsu/Models/type_variant.h" "src/models/type_variant.cpp")
 
 target_compile_definitions(Kamotsu PRIVATE KAMOTSU_LIBRARY)
 target_compile_definitions(Kamotsu PRIVATE KAMOTSU_VERSION="${PROJECT_VERSION}")
