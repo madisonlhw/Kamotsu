@@ -12,7 +12,7 @@ add_library(Kamotsu SHARED
 	"include/Kamotsu/version.h"
 	"src/version.cpp"
 	"include/Kamotsu/Models/type_code.h"
-	"src/models/type_code.cpp" "include/Kamotsu/Models/model.h" "include/Kamotsu/Helpers/helpers.h" "src/helpers/helpers.cpp" "include/Kamotsu/Models/type_variant.h" "src/models/type_variant.cpp" "include/Kamotsu/Models/airport.h" "src/models/airport.cpp")
+	"src/models/type_code.cpp" "include/Kamotsu/Models/model.h" "include/Kamotsu/Helpers/helpers.h" "src/helpers/helpers.cpp" "include/Kamotsu/Models/type_variant.h" "src/models/type_variant.cpp" "include/Kamotsu/Models/airport.h" "src/models/airport.cpp" "include/Kamotsu/Models/airport_spotting_location.h" "src/models/airport_spotting_location.cpp")
 
 target_compile_definitions(Kamotsu PRIVATE KAMOTSU_LIBRARY)
 target_compile_definitions(Kamotsu PRIVATE KAMOTSU_VERSION="${PROJECT_VERSION}")
