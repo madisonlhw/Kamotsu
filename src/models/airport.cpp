@@ -172,7 +172,7 @@ namespace kamotsu::models {
 			return false;
 		}
 
-		const char* sql = "DELETE FROM airports WHERE id = ?;";
+		const char* sql = KM_DELETE_BY_ID_QUERY(airports);
 		sqlite3_stmt* stmt = nullptr;
 
 		KM_SQLITE_PREPARE;

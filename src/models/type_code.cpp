@@ -97,14 +97,14 @@ namespace kamotsu::models {
 			return false;
 		}
 
-		const char* sql = "DELETE FROM type_codes WHERE id = ?;";
+		const char* sql = KM_DELETE_BY_ID_QUERY(type_codes);
 		sqlite3_stmt* stmt = nullptr;
 
 		KM_SQLITE_PREPARE;
 		KM_SQLITE_STATEMENT;
 
 		if (sqlite3_bind_int64(statement.get(), 1, id) != SQLITE_OK) {
-			throw std::runtime_error(std::string("SQLite3 Bind Error: ") + sqlite3_errmsg(db));
+			throw KM_SQLITE_ERROR_BIND;
 		}
 
 		int rc = sqlite3_step(statement.get());

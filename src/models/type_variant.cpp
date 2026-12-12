@@ -114,7 +114,7 @@ namespace kamotsu::models {
             return false;
         }
 
-        const char* sql = "DELETE FROM type_code_variants WHERE id = ?;";
+        const char* sql = KM_DELETE_BY_ID_QUERY(type_code_variants);
         sqlite3_stmt* stmt = nullptr;
 
         KM_SQLITE_PREPARE;
