@@ -8,6 +8,14 @@ find_package(exiv2 REQUIRED CONFIG NAMES exiv2)
 find_package(nlohmann_json 3.12.0 REQUIRED)
 find_package(SQLite3 REQUIRED)
 
+if(TARGET SQLite3::SQLite3)
+    set(KAMOTSU_SQLITE3_TARGET SQLite3::SQLite3)
+elseif(TARGET SQLite::SQLite3)
+    set(KAMOTSU_SQLITE3_TARGET SQLite::SQLite3)
+else()
+    message(FATAL_ERROR "FindSQLite3 did not provide a supported SQLite3 target")
+endif()
+
 add_library(Kamotsu SHARED
 	"include/Kamotsu/version.h"
 	"src/version.cpp"
@@ -25,7 +33,7 @@ target_include_directories(Kamotsu PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
 )
-target_link_libraries(Kamotsu PRIVATE Exiv2::exiv2lib nlohmann_json::nlohmann_json SQLite::SQLite3)
+target_link_libraries(Kamotsu PRIVATE Exiv2::exiv2lib nlohmann_json::nlohmann_json ${KAMOTSU_SQLITE3_TARGET})
 
 add_executable(KamotsuTests tests/main.cpp)
-target_link_libraries(KamotsuTests PRIVATE Kamotsu SQLite::SQLite3)
+target_link_libraries(KamotsuTests PRIVATE Kamotsu ${KAMOTSU_SQLITE3_TARGET})
