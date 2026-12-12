@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(exiv2 REQUIRED CONFIG NAMES exiv2)
 find_package(nlohmann_json 3.12.0 REQUIRED)
-find_package(SQLite3)
+find_package(SQLite3 REQUIRED)
 
 add_library(Kamotsu SHARED
 	"include/Kamotsu/version.h"
@@ -25,7 +25,7 @@ target_include_directories(Kamotsu PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
 )
-target_link_libraries(Kamotsu PRIVATE Exiv2::exiv2lib nlohmann_json::nlohmann_json SQLite3::SQLite3)
+target_link_libraries(Kamotsu PRIVATE Exiv2::exiv2lib nlohmann_json::nlohmann_json SQLite::SQLite3)
 
 add_executable(KamotsuTests tests/main.cpp)
-target_link_libraries(KamotsuTests PRIVATE Kamotsu SQLite3::SQLite3)
+target_link_libraries(KamotsuTests PRIVATE Kamotsu SQLite::SQLite3)
