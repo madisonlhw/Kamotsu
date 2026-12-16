@@ -18,6 +18,9 @@ endif()
 add_library(Kamotsu SHARED
         include/Kamotsu/version.h
         src/version.cpp
+        include/Kamotsu/definition.h
+        include/Kamotsu/helpers.h
+        src/helpers.cpp
 )
 
 target_compile_definitions(Kamotsu PRIVATE KAMOTSU_LIBRARY)
