@@ -1,0 +1,4 @@
+#ifndef KAMOTSU_VERSION_H
+#define KAMOTSU_VERSION_H
+
+#endif // KAMOTSU_VERSION_H
