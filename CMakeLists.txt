@@ -21,6 +21,9 @@ add_library(Kamotsu SHARED
         include/Kamotsu/definition.h
         include/Kamotsu/helpers.h
         src/helpers.cpp
+        include/Kamotsu/Models/kamotsu_model.h
+        include/Kamotsu/Models/type_code.h
+        src/models/type_code.cpp
 )
 
 target_compile_definitions(Kamotsu PRIVATE KAMOTSU_LIBRARY)
