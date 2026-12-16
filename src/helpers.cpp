@@ -12,6 +12,10 @@ namespace kamotsu
         }
 
         int byteCount = sqlite3_column_bytes(stmt, colIndex);
+        if (byteCount < 0)
+        {
+            return {};
+        }
         return std::string(reinterpret_cast<const char *>(raw), static_cast<std::size_t>(byteCount));
     }
 
@@ -46,13 +50,18 @@ namespace kamotsu
 
     std::vector<std::string> splitTags(const std::string &tags, const char delimiter)
     {
+        if (tags.empty())
+        {
+            return {};
+        }
+
         std::vector<std::string> result;
         std::string tag;
         bool quoted = false;
 
         for (std::size_t i = 0; i < tags.size(); ++i)
         {
-            char character = tags[i];
+            const char character = tags[i];
 
             if (character == '"')
             {
@@ -68,10 +77,7 @@ namespace kamotsu
             }
             else if (character == delimiter && !quoted)
             {
-                if (!tag.empty())
-                {
-                    result.push_back(tag);
-                }
+                result.push_back(tag);
                 tag.clear();
             }
             else
@@ -80,17 +86,34 @@ namespace kamotsu
             }
         }
 
-        if (!tag.empty())
+        if (quoted)
         {
-            result.push_back(tag);
+            // The quote is malformed, so treat the remaining text literally.
+            result.clear();
+            tag.clear();
+
+            for (const char character : tags)
+            {
+                if (character == delimiter)
+                {
+                    result.push_back(tag);
+                    tag.clear();
+                }
+                else
+                {
+                    tag += character;
+                }
+            }
         }
 
+        result.push_back(tag);
         return result;
     }
 
     void mapColumnNames(const std::unique_ptr<sqlite3_stmt, int (*)(sqlite3_stmt *pStmt)> &statement,
                         std::unordered_map<std::string, int> &colMap)
     {
+        colMap.clear();
         const int colCount = sqlite3_column_count(statement.get());
         for (int i = 0; i < colCount; i++)
         {
