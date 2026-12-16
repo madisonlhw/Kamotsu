@@ -55,29 +55,9 @@ namespace kamotsu::models
 
     bool TypeCode::remove(sqlite3 *db, std::int64_t id)
     {
-        KM_CHECK_SQLITE_POINTER;
+        const bool removed = executeDeleteById(db, id, KM_DELETE_BY_ID_QUERY(type_codes));
 
-        if (id <= 0)
-        {
-            return false;
-        }
-
-        const char *sql = KM_DELETE_BY_ID_QUERY(type_codes);
-        sqlite3_stmt *stmt;
-
-        KM_SQLITE_PREPARE;
-        KM_SQLITE_STATEMENT;
-
-        if (sqlite3_bind_int64(statement.get(), 1, id) != SQLITE_OK)
-        {
-            throw KM_SQLITE_ERROR_BIND;
-        }
-
-        const int rc = sqlite3_step(statement.get());
-        KM_CHECK_SQLITE_DONE;
-
-        const bool removed = sqlite3_changes(db) > 0;
-        if (removed && id == this->_id)
+        if (removed && id == _id)
         {
             *this = TypeCode{};
         }

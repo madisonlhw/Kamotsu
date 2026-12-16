@@ -14,7 +14,8 @@
 #define KM_COLUMN_MAP                            \
     std::unordered_map<std::string, int> colMap; \
     kamotsu::mapColumnNames(statement, colMap);
-#define KM_DELETE_BY_ID_QUERY(table) "DELETE FROM " #table " WHERE id = ?;";
+#define KM_DELETE_BY_ID_QUERY(table) \
+    ("DELETE FROM " #table " WHERE id = ?;")
 #define KM_SQLITE_ERROR_BIND std::runtime_error(std::string("SQLite3 Bind Error: ") + sqlite3_errmsg(db));
 #define KM_SQLITE_PREPARE                                                                      \
     if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK)                          \
