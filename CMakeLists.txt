@@ -28,6 +28,8 @@ add_library(Kamotsu SHARED
         src/models/type_code_variant.cpp
         include/Kamotsu/Models/airline.h
         src/models/airline.cpp
+        include/Kamotsu/Models/special_livery.h
+        src/models/special_livery.cpp
 )
 
 target_compile_definitions(Kamotsu PRIVATE KAMOTSU_LIBRARY)
