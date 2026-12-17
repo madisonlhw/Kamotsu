@@ -3,6 +3,14 @@
 
 namespace kamotsu::models
 {
+    TypeCode::TypeCode(std::string icao, std::string manufacturer, std::string model, std::vector<std::string> tags)
+    {
+        this->_icao = icao;
+        this->_manufacturer = manufacturer;
+        this->_model = model;
+        this->_tags = tags;
+    }
+
     std::int64_t TypeCode::getId() const
     {
         return this->_id;

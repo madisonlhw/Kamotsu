@@ -21,6 +21,7 @@ namespace kamotsu::models
         };
 
         TypeCode() = default;
+        TypeCode(std::string icao, std::string manufacturer, std::string model, std::vector<std::string> tags);
         ~TypeCode() override = default;
 
         std::int64_t getId() const;
