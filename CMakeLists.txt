@@ -30,6 +30,8 @@ add_library(Kamotsu SHARED
         src/models/airline.cpp
         include/Kamotsu/Models/special_livery.h
         src/models/special_livery.cpp
+        include/Kamotsu/Models/spotting_location.h
+        src/models/spotting_location.cpp
 )
 
 target_compile_definitions(Kamotsu PRIVATE KAMOTSU_LIBRARY)
